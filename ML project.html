@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Used Bike Price Prediction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#050B14;
+    --blue-deep:#0F3D68;
+    --blue:#2E7FE8;
+    --blue-bright:#4E9AFA;
+    --sky:#0F2338;
+    --white:#0D1E30;
+    --white-top:#FFFFFF;
+    --paper:#070F1A;
+    --ink:#EAF1FB;
+    --ink-soft:#9FB4CE;
+    --ink-faint:#5E7391;
+    --line:#1C3350;
+    --good:#2FBE82;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{
+    font-family:'Space Grotesk',sans-serif;
+    margin:0;
+    color:var(--navy);
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    background:var(--white-top);
+    color:var(--navy);
+    padding:14px 32px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:1px solid var(--line);
+  }
+  .brand-mark{display:flex;align-items:center;gap:10px;}
+  .brand-mark .dot{
+    width:10px;height:10px;border-radius:50%;
+    background:var(--blue);
+    box-shadow:0 0 0 4px rgba(46,127,232,0.18);
+  }
+  .brand-mark span{font-family:'Space Grotesk';font-weight:600;font-size:17px;letter-spacing:0.2px;color:var(--navy);}
+  .topbar .tag{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    color:#9FC1F0;
+    letter-spacing:0.5px;
+  }
+
+  /* ---------- hero ---------- */
+  .hero{
+    background:var(--white-top);
+    color:var(--navy);
+    padding:34px 32px 56px;
+    position:relative;
+    overflow:hidden;
+    border-bottom:1px solid var(--line);
+  }
+  .hero::before{
+    content:"";
+    position:absolute;
+    top:-120px; right:-120px;
+    width:420px; height:420px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(46,127,232,0.10) 0%, rgba(46,127,232,0) 70%);
+  }
+  .hero-inner{max-width:1080px;margin:0 auto;position:relative;}
+  .hero h1{
+    font-size:34px;
+    font-weight:600;
+    color:var(--navy);
+    line-height:1.15;
+  }
+
+  /* ---------- main layout ---------- */
+  .wrap{max-width:1080px;margin:28px auto 0;padding:0 32px 64px;position:relative;}
+  .grid{display:grid;grid-template-columns:1.15fr 0.85fr;gap:24px;}
+  @media(max-width:860px){.grid{grid-template-columns:1fr;}}
+
+  .card{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:28px;
+    box-shadow:0 20px 40px -24px rgba(11,37,64,0.18);
+  }
+  .card h2{font-size:19px;font-weight:600;margin-bottom:4px;}
+  .card .sub{color:var(--ink-soft);font-size:13px;margin-bottom:22px;}
+
+  .field{margin-bottom:18px;}
+  .field label{
+    display:block;
+    font-size:12px;
+    font-weight:600;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:0.4px;
+    margin-bottom:7px;
+  }
+  select,input[type=number],input[type=text]{
+    width:100%;
+    padding:11px 13px;
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    color:var(--ink);
+    background:var(--white);
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  select:focus,input:focus{
+    outline:none;
+    border-color:var(--blue);
+    box-shadow:0 0 0 3px rgba(29,111,214,0.15);
+  }
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+
+  .owner-group{display:flex;flex-direction:column;gap:8px;}
+  .owner-opt{
+    display:flex;align-items:center;gap:10px;
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    padding:10px 13px;
+    cursor:pointer;
+    font-size:13.5px;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .owner-opt:hover{border-color:var(--blue-bright);}
+  .owner-opt input{margin:0;accent-color:var(--blue);}
+  .owner-opt.checked{border-color:var(--blue);background:var(--sky);}
+
+  .btn{
+    width:100%;
+    padding:14px;
+    border-radius:10px;
+    border:none;
+    font-family:'Space Grotesk';
+    font-weight:600;
+    font-size:14.5px;
+    cursor:pointer;
+    transition:transform .1s ease, box-shadow .15s ease;
+  }
+  .btn-primary{
+    background:var(--blue);
+    color:var(--white);
+    box-shadow:0 10px 24px -10px rgba(29,111,214,0.6);
+  }
+  .btn-primary:hover{background:var(--blue-deep);}
+  .btn-primary:active{transform:scale(0.99);}
+  .btn-secondary{
+    background:var(--white);
+    color:var(--blue-deep);
+    border:1.5px solid var(--line);
+    margin-top:10px;
+  }
+  .btn-secondary:hover{border-color:var(--blue);background:var(--sky);}
+
+  .err{
+    color:#B3261E;
+    font-size:12.5px;
+    margin:-8px 0 14px;
+    display:none;
+  }
+
+  /* ---------- result panel ---------- */
+  .result-card{position:sticky;top:24px;}
+  .result-empty{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;
+    padding:40px 12px;
+    color:var(--ink-faint);
+  }
+  .result-empty svg{margin-bottom:14px;opacity:0.5;}
+  .result-empty p{font-size:13.5px;max-width:220px;}
+
+  .price-block{display:none;}
+  .price-block.show{display:block;}
+  .price-eyebrow{
+    font-family:'JetBrains Mono';
+    font-size:11px;
+    color:var(--good);
+    text-transform:uppercase;
+    letter-spacing:1px;
+    display:flex;align-items:center;gap:6px;
+    margin-bottom:8px;
+  }
+  .price-eyebrow .pulse{
+    width:7px;height:7px;border-radius:50%;background:var(--good);
+    box-shadow:0 0 0 4px rgba(27,138,90,0.18);
+  }
+  .price-big{
+    font-family:'Space Grotesk';
+    font-size:40px;
+    font-weight:700;
+    color:var(--navy);
+    line-height:1;
+  }
+  .price-range{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-top:10px;
+  }
+  .divider{height:1px;background:var(--line);margin:20px 0;}
+  .drivers{display:flex;flex-direction:column;gap:10px;}
+  .driver-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;}
+  .driver-row .name{color:var(--ink-soft);}
+  .driver-bar-bg{
+    flex:1;height:6px;background:var(--sky);border-radius:4px;
+    margin:0 10px;overflow:hidden;
+  }
+  .driver-bar-fill{height:100%;background:var(--blue);border-radius:4px;}
+  .driver-row .pct{font-family:'JetBrains Mono';font-size:12px;color:var(--navy);width:36px;text-align:right;}
+
+  .photo-panel{margin-top:20px;}
+  .photo-frame{
+    width:100%;
+    aspect-ratio:16/10;
+    border-radius:10px;
+    background:var(--sky);
+    border:1.5px solid var(--line);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    color:var(--ink-faint);
+    gap:8px;
+    text-align:center;
+    padding:14px;
+    overflow:hidden;
+    position:relative;
+  }
+  .photo-frame img{
+    width:100%;height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .photo-frame .photo-caption{
+    position:absolute;
+    left:0;right:0;bottom:0;
+    background:linear-gradient(0deg, rgba(5,11,20,0.85) 0%, rgba(5,11,20,0) 100%);
+    color:#EAF1FB;
+    font-size:12px;
+    padding:18px 12px 8px;
+    text-align:left;
+  }
+  .photo-frame svg{opacity:0.55;}
+  .photo-frame span{font-size:12.5px;}
+  .photo-frame a{
+    color:var(--blue-bright);
+    font-weight:600;
+    text-decoration:none;
+    font-size:13px;
+  }
+  .photo-frame a:hover{text-decoration:underline;}
+
+  /* ---------- footer note ---------- */
+  .note{
+    max-width:1080px;margin:28px auto 0;padding:0 32px;
+    font-size:12.5px;color:var(--ink-faint);
+  }
+  footer{
+    text-align:center;
+    padding:26px 12px 40px;
+    color:var(--ink-faint);
+    font-size:12px;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand-mark"><span class="dot"></span><span>Used Bike Price Prediction</span></div>
+</div>
+
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Used Bike Price Prediction</h1>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="grid">
+
+    <div class="card">
+      <h2>Bike details</h2>
+      <div class="sub">Fill in what you know — power auto-fills from the variant, but you can edit it.</div>
+
+      <div class="row2">
+        <div class="field">
+          <label for="brand">Brand</label>
+          <select id="brand"></select>
+        </div>
+        <div class="field">
+          <label for="variant">Variant</label>
+          <select id="variant"></select>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label for="power">Engine power (cc)</label>
+          <input id="power" type="number" min="50" max="1800" step="10" />
+        </div>
+        <div class="field">
+          <label for="age">Bike age (years)</label>
+          <input id="age" type="number" min="1" max="25" step="1" value="5" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="kms">Kilometers driven</label>
+        <input id="kms" type="number" min="0" max="150000" step="500" value="20000" />
+      </div>
+
+      <div class="field">
+        <label>Ownership history</label>
+        <div class="owner-group" id="ownerGroup">
+          <label class="owner-opt"><input type="radio" name="owner" value="1" checked><span>First owner — only one owner so far</span></label>
+          <label class="owner-opt"><input type="radio" name="owner" value="2"><span>Second owner — changed hands once</span></label>
+          <label class="owner-opt"><input type="radio" name="owner" value="3"><span>Third owner</span></label>
+          <label class="owner-opt"><input type="radio" name="owner" value="4"><span>Fourth owner or more</span></label>
+        </div>
+      </div>
+
+      <p class="err" id="err">Enter valid age, kilometers, and power values first.</p>
+      <button class="btn btn-primary" id="predictBtn">Estimate resale price</button>
+    </div>
+
+    <div class="card result-card">
+      <div class="result-empty" id="resultEmpty">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#8FA2BC" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        <p>Fill in the bike details and estimate the price to see your result here.</p>
+      </div>
+
+      <div class="price-block" id="priceBlock">
+        <div class="photo-panel" style="margin-top:0;">
+          <div class="photo-frame" id="photoFrame">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#5E7391" stroke-width="1.6"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M3 11h18"/></svg>
+            <span id="photoLabel">Loading photo…</span>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="price-eyebrow"><span class="pulse"></span>Estimated resale price</div>
+        <div class="price-big mono" id="priceOut">₹0</div>
+        <div class="price-range" id="rangeOut">Typical range: —</div>
+
+        <div class="divider"></div>
+
+        <div class="drivers">
+          <div class="driver-row">
+            <span class="name">Engine power</span>
+            <div class="driver-bar-bg"><div class="driver-bar-fill" style="width:66%"></div></div>
+            <span class="pct">66%</span>
+          </div>
+          <div class="driver-row">
+            <span class="name">Bike age</span>
+            <div class="driver-bar-bg"><div class="driver-bar-fill" style="width:27%"></div></div>
+            <span class="pct">27%</span>
+          </div>
+          <div class="driver-row">
+            <span class="name">Kms + owner + brand</span>
+            <div class="driver-bar-bg"><div class="driver-bar-fill" style="width:7%"></div></div>
+            <span class="pct">7%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="note">
+    Estimate only, based on a regression model trained on historical listings (Delhi, Bangalore, Mumbai and other Indian cities). Actual resale value depends on condition, accident history, service records, and local market demand — treat this as a starting point, not a valuation.
+  </div>
+</div>
+
+<footer>Built as an ML learning project · not a real valuation service</footer>
+
+<script>
+const coefs = {"age":-0.080202,"kms_driven":-0.000007,"power":0.003757,"owner_num":0.121597,"kms_per_year":0.000011,"brand_Benelli":0.782803,"brand_Harley-Davidson":-0.117489,"brand_Hero":-0.061121,"brand_Honda":0.253981,"brand_Hyosung":0.715693,"brand_KTM":0.504005,"brand_Kawasaki":0.435447,"brand_Mahindra":0.032225,"brand_Other":0.066628,"brand_Royal Enfield":0.080552,"brand_Suzuki":0.16711,"brand_TVS":-0.094782,"brand_Yamaha":0.261697};
+const intercept = 10.518875;
+const baselineBrand = "Bajaj";
+
+const variants = {
+  "Bajaj": [["Platina 100",100],["Discover 125",125],["Pulsar 150",150],["Pulsar 220F",220],["Avenger Street 220",220]],
+  "Hero": [["HF Deluxe",100],["Splendor Plus",100],["Passion Pro",110],["Glamour",125],["Xtreme 160R",160]],
+  "Royal Enfield": [["Bullet 350",350],["Classic 350",350],["Meteor 350",350],["Thunderbird 350",350],["Himalayan",410]],
+  "Yamaha": [["Fascino 125",125],["SZ",150],["FZ S V3",150],["MT-15",155],["R15 V3",155]],
+  "Honda": [["CB Shine",125],["Unicorn",150],["CB Hornet 160R",160],["CBR150R",150]],
+  "Suzuki": [["Access 125",125],["Gixxer 155",155],["Burgman Street",125]],
+  "TVS": [["Jupiter",110],["Apache RTR 160",160],["Ntorq 125",125]],
+  "KTM": [["Duke 200",200],["RC 200",200],["Duke 390",390]],
+  "Harley-Davidson": [["Street 750",750],["Iron 883",883]],
+  "Kawasaki": [["Ninja 300",300],["Z650",650]],
+  "Hyosung": [["GT250R",250]],
+  "Benelli": [["TNT 300",300]],
+  "Mahindra": [["Centuro",110]],
+  "Other": [["Other / unlisted variant",250]]
+};
+
+const brandSel = document.getElementById('brand');
+const variantSel = document.getElementById('variant');
+
+Object.keys(variants).sort().forEach(b => {
+  const o = document.createElement('option');
+  o.value = b; o.textContent = b;
+  brandSel.appendChild(o);
+});
+brandSel.value = "Royal Enfield";
+
+function fillVariants(){
+  variantSel.innerHTML = '';
+  variants[brandSel.value].forEach(v => {
+    const o = document.createElement('option');
+    o.value = v[0]; o.textContent = v[0];
+    o.setAttribute('data-power', v[1]);
+    variantSel.appendChild(o);
+  });
+  fillPower();
+  updatePhotoLink();
+}
+function fillPower(){
+  const opt = variantSel.options[variantSel.selectedIndex];
+  document.getElementById('power').value = opt.getAttribute('data-power');
+}
+let photoFetchToken = 0;
+function updatePhotoLink(){
+  const brand = brandSel.value;
+  const variant = variantSel.value;
+  const frame = document.getElementById('photoFrame');
+  const myToken = ++photoFetchToken;
+
+  frame.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#5E7391" stroke-width="1.6"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M3 11h18"/></svg><span>Loading photo…</span>';
+
+  const query = brand + ' ' + variant + ' motorcycle';
+  const apiUrl = 'https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=' +
+    encodeURIComponent(query) + '&gsrlimit=1&prop=pageimages&piprop=original&format=json&origin=*';
+
+  fetch(apiUrl)
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      if(myToken !== photoFetchToken) return;
+      const pages = data && data.query && data.query.pages;
+      let imgUrl = null, title = brand + ' ' + variant;
+      if(pages){
+        const page = Object.values(pages)[0];
+        if(page && page.original && page.original.source){
+          imgUrl = page.original.source;
+          title = page.title || title;
+        }
+      }
+      if(imgUrl){
+        frame.innerHTML = '<img src="' + imgUrl + '" alt="' + title + '"><div class="photo-caption">' + title + '</div>';
+      } else {
+        showPhotoFallback(frame, brand, variant);
+      }
+    })
+    .catch(function(){
+      if(myToken === photoFetchToken) showPhotoFallback(frame, brand, variant);
+    });
+}
+function showPhotoFallback(frame, brand, variant){
+  const q = encodeURIComponent(brand + ' ' + variant + ' motorcycle');
+  frame.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#5E7391" stroke-width="1.6"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M3 11h18"/></svg>' +
+    '<span>' + brand + ' ' + variant + '</span>' +
+    '<a href="https://www.google.com/search?tbm=isch&q=' + q + '" target="_blank" rel="noopener">Search a photo of this variant ↗</a>';
+}
+brandSel.addEventListener('change', fillVariants);
+variantSel.addEventListener('change', function(){ fillPower(); updatePhotoLink(); });
+fillVariants();
+
+document.querySelectorAll('.owner-opt').forEach(function(opt){
+  opt.addEventListener('click', function(){
+    document.querySelectorAll('.owner-opt').forEach(o => o.classList.remove('checked'));
+    opt.classList.add('checked');
+  });
+});
+document.querySelector('.owner-opt').classList.add('checked');
+
+function predict(){
+  const err = document.getElementById('err');
+  const age = parseFloat(document.getElementById('age').value);
+  const kms = parseFloat(document.getElementById('kms').value);
+  const power = parseFloat(document.getElementById('power').value);
+  const owner = parseFloat(document.querySelector('input[name=owner]:checked').value);
+  const brand = brandSel.value;
+
+  if(!age || age<=0 || isNaN(kms) || kms<0 || !power || power<=0){
+    err.style.display='block';
+    document.getElementById('priceBlock').classList.remove('show');
+    document.getElementById('resultEmpty').style.display='flex';
+    return;
+  }
+  err.style.display='none';
+
+  const kmsPerYear = kms/age;
+  let logPrice = intercept + coefs.age*age + coefs.kms_driven*kms + coefs.power*power + coefs.owner_num*owner + coefs.kms_per_year*kmsPerYear;
+  if(brand !== baselineBrand){
+    const key = 'brand_' + brand;
+    if(coefs[key] !== undefined) logPrice += coefs[key];
+  }
+  let price = Math.expm1(logPrice);
+  price = Math.max(4000, Math.min(price, 2000000));
+  const low = Math.round(price*0.82/100)*100;
+  const high = Math.round(price*1.18/100)*100;
+
+  document.getElementById('priceOut').textContent = '₹' + Math.round(price).toLocaleString('en-IN');
+  document.getElementById('rangeOut').textContent = 'Typical range: ₹' + low.toLocaleString('en-IN') + ' – ₹' + high.toLocaleString('en-IN');
+  updatePhotoLink();
+
+  document.getElementById('resultEmpty').style.display='none';
+  document.getElementById('priceBlock').classList.add('show');
+}
+document.getElementById('predictBtn').addEventListener('click', predict);
+</script>
+
+</body>
+</html>
